@@ -12,8 +12,8 @@ This section outlines a master-minion architecture for the API proxy. Here, mini
 + Rate Limit Check: Upon receiving the request information, the master checks its internal state to determine if the combination of source IP and requested path has reached its rate limit.
 + Throttling Notification: If the rate limit is being approached or exceeded, the master sends a throttling notification to the minion that originated the request.
 + Proxy or Reject:
-+ + Proxy: If the minion hasn't been notified for throttling the specific scenario being processed, it proceeds by proxying the request directly to the target API endpoint on the backend. The minion then returns the response received from the backend to the client.
-+ + Reject: If the minion has received before a throttling notification for the scenario being processed, it rejects the request and returns an appropriate error response to the client (e.g., HTTP 429 Too Many Requests).
+  * Proxy: If the minion hasn't been notified for throttling the specific scenario being processed, it proceeds by proxying the request directly to the target API endpoint on the backend. The minion then returns the response received from the backend to the client.
+  * Reject: If the minion has received before a throttling notification for the scenario being processed, it rejects the request and returns an appropriate error response to the client (e.g., HTTP 429 Too Many Requests).
 
 ## Benefits
 
