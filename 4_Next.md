@@ -8,15 +8,15 @@ Here's the challenge:
 + Scenario: Imagine IP address 8.8.8.8 is being throttled on all paths (combined limit reached). However, the individual rate limit for the path "/non/throttled/path" hasn't been exhausted yet.
 + Current Design Behavior: With the current design, the request for "/non/throttled/path" from 8.8.8.8 would still be allowed to proceed because the minion checks the combined limit (enforced by the master) and finds it hasn't been reached for that specific path.
 
-### Solution Proposal
+### Solution Idea
 
-+ Priority Queue: To guarantee enforcement of the most restrictive limit, the master's state would need to incorporate a priority queue. This queue would be keyed by the remaining quota (descending order) for each combination of source IP and path.
-+ Data Structure Reconsideration: The current design likely relies on simpler data structures to store rate limit information. Implementing a priority queue would necessitate a more complex data structure for efficient retrieval of the strictest limit.
++ Priority Queue: To guarantee enforcement of the most restrictive limit, the master's state would need to incorporate a priority queue. This queue would be keyed by the remaining quota (ascending order) for each combination of source IP and path.
++ Data Structure Reconsideration: The current design likely relies on simpler data structures to store rate limit information. Implementing a priority queue would necessitate a more complex data structure for efficient retrieval of the strictest limit. It's likely the currently proposed data structures would act in conjunction with this hypothetical priority queue.
 
 ### Impact on Design
 
 + The introduction of a priority queue would affect other aspects of the design:
-  * Request Processing: Minions would need to query the master not only for throttling information but also for the specific limit being enforced (retrieved from the priority queue).
+  * Request Processing: Minions would need to query the master not only for throttling information but also for the specific limit being enforced (retrieved from the master's priority queue) for accurate error reporting.
   * Master Updates: Updating rate limits (either globally or for specific paths) would require maintaining the integrity of the priority queue.
 
 
