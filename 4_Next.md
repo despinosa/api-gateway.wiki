@@ -27,12 +27,12 @@ Here's the opportunity for improvement:
 
 + Leveraging Usage Statistics: Stored usage statistics on the master's data store offer valuable insights into API traffic patterns. However, the current design doesn't actively utilize this data for monitoring purposes.
 
-### Solution for Enhanced Monitoring:
+### Solution for Enhanced Monitoring
 
 + Redis Function Triggers: We can leverage Redis' capabilities by implementing function triggers upon writes to the data store. This allows for real-time processing of usage statistics, potentially through a third-party integration such as Prometheus.
 + Time Series Conversion: Each data point (e.g., request count per path) could be converted into a point in a Redis time series. This data structure is specifically optimized for efficient querying and visualization in monitoring scenarios.
 
-Benefits of Time Series:
+Benefits of Time Series
 
 + Fast Aggregation: Time series databases excel at aggregating data over time intervals, allowing for efficient creation of dashboards and real-time visualizations of API usage patterns.
 + Long-Term Storage: Time series databases are designed to handle large volumes of time-stamped data, making them suitable for long-term storage of historical API usage information.
@@ -41,18 +41,18 @@ Benefits of Time Series:
 ## Load Balancing
 The current design focuses on the core functionality of the API proxy but doesn't yet address load balancing for minion nodes. This section explores potential approaches and considerations for scaling the solution.
 
-### Load Balancing Minions:
+### Load Balancing Minions
 
 + Requirement: As request volume increases, it becomes crucial to distribute traffic across multiple minion nodes for optimal performance and fault tolerance.
 
-#### Simple Solution: Network Load Balancer (Layer 4):
+#### Simple Solution: Network Load Balancer (Layer 4)
 
 + Benefits:
   * The simplest solution would be to implement a network load balancer (Layer 4). This approach efficiently distributes incoming requests across available minion nodes based on factors like round robin or least connections.
   * Since HTTP headers would remain untouched, the serving nodes may maintain reliance on the X-Client-IP header for rate limiting.
 + Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure.
 
-#### Alternative: Application Load Balancer (Layer 7):
+#### Alternative: Application Load Balancer (Layer 7)
 
 + Benefit: This approach would allow peeking into the request headers or path to decide which minion node might serve each request. A good starting point could be using IP ranges for partitioning the load.
 + Limitation: Since the service nodes on the backend require access to the caller's IP address for rate limiting purposes, an application load balancer (Layer 7) implementation would need inspecting the request payload and forwarding the caller's IP along with the request to the chosen minion node using the X-Forwarded-For header. Minion node code might need to account for this.
