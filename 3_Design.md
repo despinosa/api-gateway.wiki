@@ -32,7 +32,7 @@ This section outlines a master-minion architecture for the API proxy. Here, mini
 + The communication between minions and the master should be implemented using message queuing protocols like Kafka or RabbitMQ.
 + The master should maintain a distributed data store (e.g., Redis) to store statistics efficiently.
 + Since rate limits are per-minute and relatively a compact piece of data where the main concern is fast access, they should be stored in-memory, using purpose-specific data structures.
-  * The minions require having a mapping from path prefixes to throttled IP addresses.
+  * Every minion require having a mapping from path prefixes to throttled IP addresses.
     - Since querying for the key-value pair of the longest common prefix to each incoming request path should be most efficient, a [trie](https://en.wikipedia.org/wiki/Trie) should be used.
     - The values in the trie should be sets of throttled IP addresses since ordering is irrelevand and membership checks should be optimal.
   * The master has to keep track of the desired per-minute rate limits as a mapping from path prefixes to IP addesses and then to the target limit.
@@ -40,9 +40,9 @@ This section outlines a master-minion architecture for the API proxy. Here, mini
     - The value to the path prefixes may be a regular hash table with IP addresses as keys and the integer per-minute rate limit as the value.
   * The master also has to keep track of the current rate limits at any point in time as a mapping from path prefixes to IP addesses and then to the target limit.
     - Similar to the above point, a trie is the most efficient data structure for this end.
-    - The value to the path prefixes may be a regular hash table with IP addresses as keys and an integer remainder of the rate limit for the current limit as the value.
-    - Whenever a notification of an incoming request is processed, the corresponding entry should be substracted one until the counter reaches zero: in that moment, minions should be notified to throttle the path and IP address combination.
-    - Every minute, this mapping should be reset to the original value, which is a mirror of the data structure at the previous point: in that moment, minions should be notified to throttle the path and IP address combination.
+    - The value to the path prefixes may be a regular hash table with IP addresses as keys and an integer current remainder of the rate limit as the value for each IP address.
+    - Whenever a notification of an incoming request is processed, the corresponding entry should be subtracted one until the counter reaches zero: in that moment, minions should be broadcast-style notified to throttle the path and IP address combination.
+    - Every minute, this mapping should be reset to the original value, which is a mirror of the data structure at the previous point: in that moment, minions should be broadcast-style notified to free any throttling to all path and IP address combinations.
 
 This design offers a scalable and manageable approach for building the API proxy. The separation of concerns between minions and the master allows for independent scaling and simplified rate limit management. However, careful consideration should be given to potential latency impacts and the need for redundancy in the central master node.
 
