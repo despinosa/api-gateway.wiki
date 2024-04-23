@@ -1,5 +1,6 @@
 # Next Steps
 ## More Granular (Pessimistic) Rate Limit
+
 The current master-minion architecture offers a solid foundation for the API proxy but doesn't yet optimize for enforcing the most strict rate limit applicable at any given moment.
 
 Here's the challenge:
@@ -35,4 +36,35 @@ Benefits of Time Series:
 
 + Fast Aggregation: Time series databases excel at aggregating data over time intervals, allowing for efficient creation of dashboards and real-time visualizations of API usage patterns.
 + Long-Term Storage: Time series databases are designed to handle large volumes of time-stamped data, making them suitable for long-term storage of historical API usage information.
+
+
+## Load Balancing
+The current design focuses on the core functionality of the API proxy but doesn't yet address load balancing for minion nodes. This section explores potential approaches and considerations for scaling the solution.
+
+### Load Balancing Minions:
+
++ Requirement: As request volume increases, it becomes crucial to distribute traffic across multiple minion nodes for optimal performance and fault tolerance.
+
+#### Simple Solution: Network Load Balancer (Layer 4):
+
++ Benefits:
+  * The simplest solution would be to implement a network load balancer (Layer 4). This approach efficiently distributes incoming requests across available minion nodes based on factors like round robin or least connections.
+  * Since HTTP headers would remain untouched, the serving nodes may maintain reliance on the X-Client-IP header for rate limiting.
++ Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure.
+
+#### Alternative: Application Load Balancer (Layer 7):
+
++ Benefit: This approach would allow peeking into the request headers or path to decide which minion node might serve each request. A good starting point could be using IP ranges for partitioning the load.
++ Limitation: Since the service nodes on the backend require access to the caller's IP address for rate limiting purposes, an application load balancer (Layer 7) implementation would need inspecting the request payload and forwarding the caller's IP along with the request to the chosen minion node using the X-Forwarded-For header. Minion node code might need to account for this.
+
+#### Challenges
+
++ Mirroring Partitioning: When using a layer 7 balancer, the messaging and data store infrastructure would need to mirror the partitioning used by the balancer for most efficiency.
+  - Data Store (e.g., Redis Cluster): Ideally, IP ranges are being routed together by the balancer so they can be served by the same shard of the backing data store (e.g., leveraging Redis Cluster for sharded data storage). This same strategy for segmentation should be employed by the data storage sharding implementation.
+  - Message Queue (e.g., RabbitMQ): Conversely, the message queue might need to be distributed to match those IP ranges, potentially using RabbitMQ federation to ensure messages are routed to the appropriate minion based on the caller's IP. Each federated node should be located in close proximity network-wise to the service nodes it serves.
+
+### Master Node Scaling
+
++ Potential for Multiple Masters: To further enhance scalability, the architecture could be extended to include one master node per IP range. This would distribute the load of rate limit checks and data management across multiple instances.
++ Data Store Consistency: Since all master nodes would write to the same sharded data store (e.g., Redis Cluster), metric reporting wouldn't be significantly impacted as the data remains consistent across shards.
 
