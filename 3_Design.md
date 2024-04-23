@@ -1,4 +1,4 @@
-# Design
+# Solution Design
 This section outlines a master-minion architecture for the API proxy. Here, minion nodes handle incoming requests, while a central master node governs rate limiting and overall system coordination.
 
 ## Components
