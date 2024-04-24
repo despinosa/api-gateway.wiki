@@ -52,7 +52,7 @@ Two alternatives are presented below for illustration purposes, but we'll assume
 + Benefits:
   * The simplest solution would be to implement a network load balancer (Layer 4). This approach efficiently distributes incoming requests across available minion nodes based on factors like round robin or least connections. Off-the-shelf components like HA Proxy are able to also segment traffic by IP ranges, which would make the most sense for the current project.
   * Since HTTP headers would remain untouched, the serving nodes may maintain reliance on the X-Client-IP header for rate limiting.
-+ Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure. Moreover, since IP ranges would need to be predefined and somewhat affixed statically throughout the service lifetime, there's no
++ Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure. Moreover, since IP ranges would need to be predefined and somewhat affixed statically throughout the service lifetime, there's no guarantee traffic segmentation would be equitative across any set of them.
 
 #### Alternative: Application Load Balancer (Layer 7)
 

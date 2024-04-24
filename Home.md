@@ -9,5 +9,6 @@ This is the home for design documentation on the present project. Use the sideba
 
 At a high level, the architecture is as follows.
 
-![Architecture model. Boxes are meant to be containers, dashed arrows represent asynchronous communication. Ticked elements are implemented in the main repository, crossed elements were determined to be out of scope.](img/blockdiagram.png)
+![Architecture model.](img/blockdiagram.png)
+*Boxes are meant to be containers, dashed arrows represent asynchronous communication. Ticked elements are implemented in the main repository, crossed elements were determined to be out of scope for the proof of concept.*
 
