@@ -7,3 +7,7 @@ This is the home for design documentation on the present project. Use the sideba
 3. [Solution Design](3_Design)
 4. [Next Steps](4_Next)
 
+At a high level, the architecture is as follows.
+
+![Architecture model. Boxes are meant to be containers, dashed arrows represent asynchronous communication. Ticked elements are implemented in the main repository, crossed elements were determined to be out of scope.](img/blockdiagram.png)
+
