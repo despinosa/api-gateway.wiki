@@ -45,12 +45,14 @@ The current design focuses on the core functionality of the API proxy but doesn'
 
 + Requirement: As request volume increases, it becomes crucial to distribute traffic across multiple minion nodes for optimal performance and fault tolerance.
 
+Two alternatives are presented below for illustration purposes, but we'll assume the simpler layer 4 balancer is opted for in the bulk of the discussion.
+
 #### Simple Solution: Network Load Balancer (Layer 4)
 
 + Benefits:
-  * The simplest solution would be to implement a network load balancer (Layer 4). This approach efficiently distributes incoming requests across available minion nodes based on factors like round robin or least connections.
+  * The simplest solution would be to implement a network load balancer (Layer 4). This approach efficiently distributes incoming requests across available minion nodes based on factors like round robin or least connections. Off-the-shelf components like HA Proxy are able to also segment traffic by IP ranges, which would make the most sense for the current project.
   * Since HTTP headers would remain untouched, the serving nodes may maintain reliance on the X-Client-IP header for rate limiting.
-+ Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure.
++ Limitation: This doesn't allow much intelligence in the balancing efforts (e.g. session affinity) because the content of the request is kept obscure. Moreover, since IP ranges would need to be predefined and somewhat affixed statically throughout the service lifetime, there's no
 
 #### Alternative: Application Load Balancer (Layer 7)
 
@@ -59,8 +61,8 @@ The current design focuses on the core functionality of the API proxy but doesn'
 
 #### Challenges
 
-+ Mirroring Partitioning: When using a layer 7 balancer, the messaging and data store infrastructure would need to mirror the partitioning used by the balancer for most efficiency.
-  - Data Store (e.g., Redis Cluster): Ideally, IP ranges are being routed together by the balancer so they can be served by the same shard of the backing data store (e.g., leveraging Redis Cluster for sharded data storage). This same strategy for segmentation should be employed by the data storage sharding implementation.
++ Mirroring Partitioning: Whether using a layer 4 or 7 balancer, the messaging and data store infrastructure would need to mirror the partitioning used by the balancer for most efficiency.
+  - Data Store (e.g., Redis Cluster): Ideally, IP ranges are being routed together by the balancer so they can be served by the same shard of the backing data store (e.g., leveraging Redis Cluster for sharded data storage). Thus this very same strategy for segmentation should be employed by the data storage sharding implementation.
   - Message Queue (e.g., RabbitMQ): Conversely, the message queue might need to be distributed to match those IP ranges, potentially using RabbitMQ federation to ensure messages are routed to the appropriate minion based on the caller's IP. Each federated node should be located in close proximity network-wise to the service nodes it serves.
 
 ### Master Node Scaling
