@@ -3,7 +3,7 @@ This section outlines a master-minion architecture for the API proxy. Here, mini
 
 ## Components
 
-+ Minions: These stateless worker nodes receive incoming API requests. They act as the entry point for all API traffic.
++ Minions: These stateless-but-not-really worker nodes receive incoming API requests. They act as the entry point for all API traffic.
 + Master: This central node manages rate limiting policies and coordinates with minions.
 
 ## Workflow
