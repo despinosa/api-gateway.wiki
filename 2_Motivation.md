@@ -30,11 +30,11 @@ At a high level, it's AWS CLI implementation might look like follows.
 
 ```.sh
 aws apigateway create-rest-api \
-  --name "$A_NAME" \
-  --description "$A_DESCRIPTION" \
-  --endpoint-url "$API_HOST"
+  --name $A_NAME \
+  --description "${A_DESCRIPTION}" \
+  --endpoint-url "${API_HOST}"
 aws wafv2 create-web-acl \
-  --name "$ANOTHER_NAME" \
+  --name $ANOTHER_NAME \
   --scope REGIONAL \
   --default-action ALLOW
 for rule in `cat rules.txt`; do
