@@ -26,18 +26,18 @@ Here's why AWS WAF with API Gateway is a compelling solution:
 + Scalability: AWS WAF is a highly scalable service designed to handle massive traffic volumes. It automatically scales to meet your API's needs without requiring manual intervention.
 + Seamless Integration: AWS WAF integrates seamlessly with API Gateway, allowing you to easily apply rate limiting rules and security protections directly to your API endpoints.
 
-Implementation at a high level might look like follows.
+At a high level, it's AWS CLI implementation might look like follows.
 
 ```.sh
 aws apigateway create-rest-api \
-  --name <your-api-name> \
-  --description "<your-api-description>" \
-  --endpoint-url "<external-api-host>"
+  --name "$A_NAME" \
+  --description "$A_DESCRIPTION" \
+  --endpoint-url "$API_HOST"
 aws wafv2 create-web-acl \
-  --name <your-waf-name> \
+  --name "$ANOTHER_NAME" \
   --scope REGIONAL \
   --default-action ALLOW
-for fn in `cat filenames.txt`; do
+for rule in `cat rules.txt`; do
   aws wafv2 create-rule-group ...
   aws wafv2 put-permission-policy ...
 done;
