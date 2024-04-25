@@ -17,7 +17,7 @@ By documenting and exploring these aspects in detail, we create a valuable resou
 
 ## Notes on Production Use Cases
 
-For an actual production use case, utilizing off-the-shelf solutions such as an AWS WAF (Web Application Firewall) in front of an AWS API Gateway presents a more straightforward, scalable, and potentially more cost-effective approach to achieve the desired rate limiting and security functionalities.
+For an actual production use case, utilizing off-the-shelf solutions such as an [AWS WAF (Web Application Firewall)](https://aws.amazon.com/en/waf/) in front of an [AWS API Gateway](https://aws.amazon.com/en/api-gateway/) presents a more straightforward, scalable, and potentially more cost-effective approach to achieve the desired rate limiting and security functionalities.
 
 Here's why AWS WAF with API Gateway is a compelling solution:
 
