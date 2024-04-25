@@ -30,16 +30,22 @@ At a high level, it's AWS CLI implementation might look like follows.
 
 ```.sh
 aws apigateway create-rest-api \
-  --name $A_NAME \
+  --name $GW_NAME \
   --description "${A_DESCRIPTION}" \
   --endpoint-url "${API_HOST}"
 aws wafv2 create-web-acl \
-  --name $ANOTHER_NAME \
+  --name $WAF_NAME \
   --scope REGIONAL \
   --default-action ALLOW
 for rule in `cat rules.txt`; do
   aws wafv2 create-rule-group ...
   aws wafv2 put-permission-policy ...
 done;
+aws apigateway create-stage \
+  --rest-api-id $(aws apigateway get-rest-apis | jq -r '.items[0].id') \
+  --stage-name $STAGE_NAME \
+  --deployment-id $DEPLOYMENT_ID
+aws wafv2 associate-web-acl \
+  --resource-arn "arn:aws:apigateway:${REGION}:${ACCOUNT_ID}:restapis/$(aws apigateway get-rest-apis | jq -r '.items[0].id')/"
 ```
 
