@@ -28,7 +28,7 @@ Here's why AWS WAF with API Gateway is a compelling solution:
 
 Implementation at a high level might look like follows.
 
-```
+```.sh
 aws apigateway create-rest-api \
   --name <your-api-name> \
   --description "<your-api-description>" \
@@ -37,38 +37,9 @@ aws wafv2 create-web-acl \
   --name <your-waf-name> \
   --scope REGIONAL \
   --default-action ALLOW
-aws wafv2 create-rule \
-  --name "BlockRequestsExceeding1000" \
-  --scope REGIONAL \
-  --priority 100 \
-  --statement | jq -r '{
-    "Name": "BlockRequestsExceeding1000",
-    "Effect": "BLOCK",
-    "Statement": {
-      "RateLimit": {
-        "TimeUnit": "MINUTE",
-        "RateKey": "$ip.http_request.uri",  # Key based on request path and IP
-        "RequestsPerSecond": 16.67  # This translates to 1000 requests per minute
-      }
-    }
-  }' > rule.json
-aws wafv2 put-rule-policy \
-  --scope REGIONAL \
-  --rule-name "BlockRequestsExceeding1000" \
-  --policy | jq -r '{
-    "Name": "<your-waf-name>",
-    "Policy": {
-      "Statement": [
-        {
-          "RuleGroupId": { "Id": "AWS-AWSManagedRulesCommonRuleSet" },
-          "OverrideAction": "COUNT"
-        },
-        {
-          "RuleGroupId": { "Id": "YOUR_RULE_GROUP_ID" },  # Replace with the ID of your rule group from step 4 (if applicable)
-          "OverrideAction": "COUNT"
-        }
-      ]
-    }
-  }'
+for fn in `cat filenames.txt`; do
+  aws wafv2 create-rule-group ...
+  aws wafv2 put-permission-policy ...
+done;
 ```
 
